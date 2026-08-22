@@ -1,302 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tac Toe Game</title>
-<style>
-body {
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-
-  font-family: Arial, sans-serif;
-
-  margin-top: 40px;
-
-}
-
-
-
-.board {
-
-  display: grid;
-
-  grid-template-columns: repeat(3, 120px);
-  grid-template-rows: repeat(3, 120px);
-
-  gap: 5px;
-
-}
-
-
-
-.cell {
-
-  font-size: 3rem;
-
-  cursor: pointer;
-
-  border: 2px solid black;
-
-  background-color: white;
-
-}
-
-
-
-.turn {
-
-  font-size: 1.5rem;
-  font-weight: bold;
-
-}
-
-
-
-.restart {
-
-  padding: 10px 20px;
-
-  cursor: pointer;
-
-}
-</style>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- START APPLICATION
 
 
-CREATE Cell factory
-
-    STORE value
-
-    CREATE function to change value
-
-    CREATE function to get value
-
-    RETURN those functions
-
-
-CREATE Gameboard factory
-
-    SET rows to 3
-    SET columns to 3
-
-    CREATE empty board array
-
-    LOOP through rows
-
-        CREATE empty row array
-
-        LOOP through columns
-
-            PUSH new Cell into row
-
-        END LOOP
-
-        PUSH row into board
-
-    END LOOP
-
-
-    CREATE function getBoard
-        RETURN board
-    END FUNCTION
-
-
-    CREATE function placeMarker
-
-        RECEIVE row
-        RECEIVE column
-        RECEIVE player marker
-
-        GET selected cell
-
-        CHECK if selected cell already has value
-
-            IF yes
-                STOP function
-            END IF
-
-        PLACE player marker in cell
-
-    END FUNCTION
-
-
-    CREATE function printBoard
-
-        CONVERT Cell objects into values
-
-        DISPLAY board in console
-
-    END FUNCTION
-
-
-    RETURN functions
-
-
-CREATE GameController factory
-
-    CREATE Gameboard
-
-    CREATE player one object
-
-    CREATE player two object
-
-    SET active player to player one
-
-    SET game over to false
-
-
-    CREATE function switchPlayerTurn
-
-        IF active player is player one
-            change to player two
-
-        ELSE
-            change to player one
-
-    END FUNCTION
-
-
-    CREATE function getActivePlayer
-
-        RETURN active player
-
-    END FUNCTION
-
-
-    CREATE function checkWinner
-
-        GET board values
-
-        CHECK horizontal rows
-
-        CHECK vertical columns
-
-        CHECK diagonals
-
-        IF 3 matching values found
-
-            SET game over to true
-
-            RETURN winner
-
-        END IF
-
-    END FUNCTION
-
-
-    CREATE function checkTie
-
-        CHECK if every cell filled
-
-        IF true AND no winner
-
-            SET game over to true
-
-        END IF
-
-    END FUNCTION
-
-
-    CREATE function playRound
-
-        RECEIVE row
-        RECEIVE column
-
-        IF game already over
-            STOP function
-        END IF
-
-        PLACE marker on board
-
-        CHECK for winner
-
-        CHECK for tie
-
-        SWITCH player
-
-    END FUNCTION
-
-
-    RETURN functions
-
-
-CREATE ScreenController factory
-
-    CREATE GameController
-
-    SELECT board div
-
-    SELECT turn display
-
-
-    CREATE function updateScreen
-
-        CLEAR board div
-
-        GET newest board
-
-        GET active player
-
-        DISPLAY active player's turn
-
-
-        LOOP through rows
-
-            LOOP through cells
-
-                CREATE button
-
-                ADD row data attribute
-
-                ADD column data attribute
-
-                DISPLAY cell value
-
-                APPEND button to board
-
-            END LOOP
-
-        END LOOP
-
-    END FUNCTION
-
-
-    CREATE click handler
-
-        GET clicked row
-
-        GET clicked column
-
-        PLAY round
-
-        UPDATE screen
-
-    END FUNCTION
-
-
-    ADD click event listener
-
-
-    RUN initial screen render
-
-
-END APPLICATION -->
- <h1>Tic Tac Toe</h1>
-
-  <div class="turn"></div>
-
-  <div class="board"></div>
-
-  <button class="restart">
-    Restart Game
-  </button>
-    <script src="script.js"></script>
+  <!-- STEP 1: Setup controls for custom player names -->
+  <div class="setup">
+    <input type="text" id="p1-input" placeholder="Player X Name">
+    <input type="text" id="p2-input" placeholder="Player O Name">
+    <button id="start-btn">Start Game</button>
+  </div>
+
+  <!-- STEP 2: Status display for turn updates and winner announcements -->
+  <h2 id="status">Enter names and press Start</h2>
+
+  <!-- STEP 3: Gameboard grid (3x3 layout) -->
+  <div class="board">
+    <div class="cell" data-index="0"></div>
+    <div class="cell" data-index="1"></div>
+    <div class="cell" data-index="2"></div>
+    <div class="cell" data-index="3"></div>
+    <div class="cell" data-index="4"></div>
+    <div class="cell" data-index="5"></div>
+    <div class="cell" data-index="6"></div>
+    <div class="cell" data-index="7"></div>
+    <div class="cell" data-index="8"></div>
+  </div>
+
+  <!-- STEP 4: Reset option to clear the match -->
+  <button id="restart-btn">Restart Match</button>
+
+  <script src="script.js"></script>
 </body>
 </html>
