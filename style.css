@@ -1,3 +1,10 @@
+/* MOONLIGHT & TEAL-AQUA DREAMSCAPE THEME*/
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 :root {
   --bg-dark: #0a0e1a;
@@ -16,6 +23,7 @@ body {
   color: var(--moon-silver);
   min-height: 100vh;
   margin: 0;
+  padding: 20px 15px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -23,16 +31,41 @@ body {
   overflow-x: hidden;
 }
 
+/* Main Layout Wrapper */
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 450px;
+  margin: 0 auto;
+}
 
+h1 {
+  font-size: 2.2rem;
+  margin: 0 0 16px 0;
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(0, 242, 254, 0.5);
+  text-align: center;
+}
+
+/* ------------------------------------------
+   1. FLOATING SETUP CONTAINER (Glassmorphism)
+   ------------------------------------------ */
 .setup {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
   gap: 12px;
+  width: 100%;
   background: var(--glass-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--glass-border);
-  padding: 16px 24px;
-  border-radius: 50px;
+  padding: 20px;
+  border-radius: 24px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5),
               0 0 20px rgba(0, 242, 254, 0.15);
   margin-bottom: 25px;
@@ -41,19 +74,22 @@ body {
 
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
+  50% { transform: translateY(-6px); }
 }
 
 /* Inputs & Buttons inside Setup */
 input {
   background: rgba(10, 14, 26, 0.6);
   border: 1px solid rgba(0, 242, 254, 0.3);
-  border-radius: 25px;
-  padding: 12px 20px;
+  border-radius: 20px;
+  padding: 10px 16px;
   color: #ffffff;
   font-size: 0.95rem;
   outline: none;
   transition: all 0.3s ease;
+  flex: 1 1 140px;
+  min-width: 0;
+  text-align: center;
 }
 
 input::placeholder {
@@ -65,11 +101,12 @@ input:focus {
   box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
 }
 
-button {
+/* Start / Restart Button */
+#restart-btn {
   background: linear-gradient(135deg, var(--teal-glow), var(--aqua-primary));
   border: none;
-  border-radius: 25px;
-  padding: 12px 28px;
+  border-radius: 20px;
+  padding: 10px 24px;
   color: #0a0e1a;
   font-weight: 700;
   font-size: 0.95rem;
@@ -77,35 +114,47 @@ button {
   cursor: pointer;
   box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  flex: 1 1 100%;
+  margin-top: 0;
 }
 
-button:hover {
-  transform: scale(1.05);
+#restart-btn:hover {
+  transform: scale(1.02);
   box-shadow: 0 6px 20px rgba(0, 242, 254, 0.6);
+  color: #0a0e1a;
+  background: linear-gradient(135deg, var(--teal-glow), var(--aqua-primary));
 }
 
-button:active {
+#restart-btn:active {
   transform: scale(0.98);
 }
 
-
+/* ------------------------------------------
+   2. BOLD DREAMY STATUS TEXT
+   ------------------------------------------ */
 #status {
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 1px;
   text-transform: uppercase;
-  margin-bottom: 25px;
+  margin: 0 0 25px 0;
   color: #ffffff;
   text-shadow: 0 0 10px rgba(0, 242, 254, 0.6),
                0 0 20px rgba(0, 242, 254, 0.3);
+  text-align: center;
+  min-height: 2rem;
 }
 
-
+/* ------------------------------------------
+   3. BOARD & CELL GRID LIGHTS
+   ------------------------------------------ */
 .board {
   display: grid;
-  grid-template-columns: repeat(3, 110px);
-  grid-template-rows: repeat(3, 110px);
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1 / 1;
   background: var(--board-bg);
   padding: 16px;
   border-radius: 24px;
@@ -118,7 +167,7 @@ button:active {
   background: rgba(21, 34, 56, 0.8);
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.05);
-  font-size: 3rem;
+  font-size: 2.8rem;
   font-weight: 800;
   color: var(--teal-glow);
   display: flex;
@@ -128,8 +177,12 @@ button:active {
   user-select: none;
   transition: all 0.3s ease;
   text-shadow: 0 0 15px var(--teal-glow);
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  width: 100%;
+  height: 100%;
 }
-
 
 .cell:hover {
   background: rgba(0, 242, 254, 0.12);
@@ -143,23 +196,3 @@ button:active {
   box-shadow: 0 0 30px rgba(0, 242, 254, 0.6),
               inset 0 0 10px rgba(0, 242, 254, 0.4);
 }
-
-
-#restart-btn {
-  margin-top: 30px;
-  background: transparent;
-  color: var(--moon-silver);
-  border: 1px solid var(--glass-border);
-  box-shadow: none;
-}
-
-#restart-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: var(--teal-glow);
-  color: var(--teal-glow);
-  box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
-}
-
-
-
-

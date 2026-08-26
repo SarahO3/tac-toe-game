@@ -1,163 +1,151 @@
+// 1. Player Factory
+const createplayer = (name, marker) => {
+  return {
+    name,
+    marker
+  };
+};
 
-// 1. GAMEBOARD MODULE (IIFE)
-// Encapsulates array state so outer scripts cannot mutate it directly.
-
-const GameBoard = (function() {
-    let board = ["", "", "", "", "", "", "", "", ""];
-
-    const getBoard = () => board;
-
-    const setCell = (index, marker) => {
-        if (board[index] === "") {
-            board[index] = marker;
-            return true;
-        }
-        return false;
-    };
-
-    const resetBoard = () => {
-        board = ["", "", "", "", "", "", "", "", ""];
-    };
-
-    return { getBoard, resetBoard, setCell };
-})();
-
-
-
-// 2. PLAYER FACTORY
-// Instantiates player objects cleanly.
-
-function createPlayer(name, marker) {
-    return { name, marker };
+// 2. Cell Factory
+function Cell() {
+  let value = "";
+  return { 
+    getValue: () => value,
+    placeMarker: (placeMarker) => { value = placeMarker; }   
+  };
 }
 
+// 3. GameBoard Module (IIFE)
+const GameBoard = (() => {
+  const board = Array.from({ length: 9 }, () => Cell());
 
-
-// 3. GAME CONTROLLER MODULE (IIFE)
-// Manages game state rules, turn alternation, and outcome detection.
-
-const GameController = (function() {
-    let players = [];
-    let activePlayerIndex = 0;
-    let isGameOver = false;
-
-    // All 8 possible 3-in-a-row combinations
-    const winConditions = [
-        [0, 1, 2], 
-        [3, 4, 5],
-        [6, 7, 8], // Rows
-        [0, 3, 6],
-        [1, 4, 7], 
-        [2, 5, 8], // Columns
-        [0, 4, 8],
-        [2, 4, 6] // Diagonals
-    ];
-
-    const startNewGame = (player1Name, player2Name) => {
-        players = [
-            createPlayer(player1Name || "Player X", "X"),
-            createPlayer(player2Name || "Player O", "O")
-        ];
-        activePlayerIndex = 0;
-        isGameOver = false;
-        GameBoard.resetBoard();
-    };
-
-    const getActivePlayer = () => players[activePlayerIndex];
-
-    const switchTurn = () => {
-        activePlayerIndex = activePlayerIndex === 0 ? 1 : 0;
-    };
-
-    const playTurn = (index) => {
-        if (isGameOver) return "ended";
-
-        const currentMarker = getActivePlayer().marker;
-        const moveSuccessful = GameBoard.setCell(index, currentMarker);
-
-        if (!moveSuccessful) return "invalid";
-
-        const currentBoard = GameBoard.getBoard();
-
-        // Check if current board satisfies any winning condition
-        const isWin = winConditions.some(condition => {
-            const [a, b, c] = condition;
-            return (
-                currentBoard[a] !== "" &&
-                currentBoard[a] === currentBoard[b] &&
-                currentBoard[a] === currentBoard[c]
-            );
-        });
-
-        if (isWin) {
-            isGameOver = true;
-            return "win";
-        }
-
-        // Check for tie if no empty slots remain
-        if (!currentBoard.includes("")) {
-            isGameOver = true;
-            return "tie";
-        }
-
-        switchTurn();
-        return "continue";
-    };
-
-    return { startNewGame, playTurn, getActivePlayer };
+  return {
+    getBoard: () => board,
+    markCell: (index, playerMarker) => {
+      if (board[index].getValue() !== "") return false;
+      board[index].placeMarker(playerMarker);
+      return true;
+    },
+    resetBoard: () => {
+      board.forEach((cell) => cell.placeMarker(""));
+    }
+  };
 })();
 
+// 4. GameController Factory
+function GameController(playerOneName = "Player 1", playerTwoName = "Player 2") {
+  const players = [
+    createplayer(playerOneName, "X"),
+    createplayer(playerTwoName, "O")
+  ];
 
-// 4. DISPLAY CONTROLLER MODULE (IIFE)
-// Renders the board and binds user interactions to game actions.
+  let activePlayer = players[0];
+  let isGameOver = false;
 
-const DisplayController = (function() {
-    const cells = document.querySelectorAll(".cell");
-    const statusText = document.querySelector("#status");
-    const startBtn = document.querySelector("#start-btn");
-    const restartBtn = document.querySelector("#restart-btn");
-    const inputP1 = document.querySelector("#p1-input");
-    const inputP2 = document.querySelector("#p2-input");
+  const winConditions = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+    [0, 3, 6], [1, 4, 7], [2, 5, 8], // cols
+    [0, 4, 8], [2, 4, 6]             // diagonals
+  ];
 
-    const updateDisplay = () => {
-        const board = GameBoard.getBoard();
-        cells.forEach((cell, i) => {
-            cell.textContent = board[i];
-        });
-    };
+  const switchPlayerTurn = () => {
+    activePlayer = activePlayer === players[0] ? players[1] : players[0];
+  };
 
-    const handleClick = (e) => {
-        const index = e.target.getAttribute("data-index");
-        const result = GameController.playTurn(index);
+  const getActivePlayer = () => activePlayer;
 
-        if (result === "invalid" || result === "ended") return;
+  const checkWinner = () => {
+    const board = GameBoard.getBoard().map((cell) => cell.getValue());
+    return winConditions.some(([a, b, c]) => 
+      board[a] !== "" &&
+      board[a] === board[b] &&
+      board[a] === board[c]
+    );
+  };
 
-        updateDisplay();
+  const checkTie = () => {
+    return GameBoard.getBoard().every((cell) => cell.getValue() !== "");
+  };
 
-        if (result === "win") {
-            statusText.textContent = `${GameController.getActivePlayer().name} Wins!`;
-        } else if (result === "tie") {
-            statusText.textContent = "It's a draw!";
-        } else {
-            statusText.textContent = `${GameController.getActivePlayer().name}'s turn!`;
-        }
-    };
+  const playRound = (index) => {
+    if (isGameOver) return "ended";
 
-    const handleGameStart = () => {
-        GameController.startNewGame(inputP1.value, inputP2.value);
-        updateDisplay();
-        statusText.textContent = `${GameController.getActivePlayer().name}'s turn`;
-    };
+    const validMove = GameBoard.markCell(index, activePlayer.marker);
+    if (!validMove) return "invalid";
 
-    const init = () => {
-        cells.forEach(cell => cell.addEventListener("click", handleClick));
-        startBtn.addEventListener("click", handleGameStart);
-        restartBtn.addEventListener("click", handleGameStart);
-        handleGameStart();
-    };
+    if (checkWinner()) {
+      isGameOver = true;
+      return "win";
+    }
 
-    return { init };
+    if (checkTie()) {
+      isGameOver = true;
+      return "tie";
+    }
+
+    switchPlayerTurn();
+    return "next";
+  };
+
+  const restartGame = (p1, p2) => {
+    players[0].name = p1 || "Player 1";
+    players[1].name = p2 || "Player 2";
+    GameBoard.resetBoard();
+    activePlayer = players[0];
+    isGameOver = false;
+  };
+
+  return {
+    playRound, getActivePlayer, restartGame
+  };
+}
+
+// 5. ScreenController Module (IIFE)
+const ScreenController = (() => {
+  let game = GameController();
+  const statusEl = document.querySelector("#status");
+  const boardEl = document.querySelector("#board");
+  const restartBtn = document.querySelector("#restart-btn");
+  const p1Input = document.querySelector("#p1-input");
+  const p2Input = document.querySelector("#p2-input");
+
+  const updateScreen = (result) => {
+    boardEl.textContent = "";
+
+    const board = GameBoard.getBoard();
+    const activePlayer = game.getActivePlayer();
+
+    if (result === "win") statusEl.textContent = `${activePlayer.name} Wins 🕺💃🍷! Please restart the game to play again. `;
+    else if (result === "tie") statusEl.textContent = "Its a tie 🫢🤗! Please restart the game to play again. ";
+    else if (result === "ended") statusEl.textContent = "🚫 Game over! click 'Start / Restart' to play anew game"
+    else statusEl.textContent = `${activePlayer.name}'s Turn (${activePlayer.marker})`;
+
+    board.forEach((cell, index) => {
+      const btn = document.createElement("button");
+      btn.classList.add("cell");
+      btn.dataset.index = index;
+      btn.textContent = cell.getValue();
+      boardEl.appendChild(btn);
+    });
+  };
+
+  function clickHandlerBoard(e) {
+    const selectedIndex = e.target.dataset.index;
+    if (selectedIndex === undefined) return;
+
+    const move = game.playRound(selectedIndex);
+    if (move === "invalid") return;
+    updateScreen(move);
+  }
+
+  function handleRestart() {
+    game.restartGame(p1Input.value, p2Input.value);
+    updateScreen();
+  }
+
+  boardEl.addEventListener("click", clickHandlerBoard);
+  restartBtn.addEventListener("click", handleRestart);
+
+  // Initial render when screen loads
+  updateScreen();
 })();
-
-// Initialize the app
-DisplayController.init();
